@@ -1,0 +1,47 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      # The repo holds the ready-made site (built locally with `gulp build`).
+      # Every page uses relative paths, so it works under /<repo>/ as is.
+      # Only 404.html is served at any depth (/<repo>/a/b), so its links
+      # get the base path of the repository, e.g. /sitek-caspian/.
+      - name: Prepare site
+        env:
+          BASE: ${{ steps.pages.outputs.base_path }}/
+        run: |
+          mkdir _site
+          rsync -a --exclude='.git*' --exclude='.github' --exclude='_site' --exclude='README.md' ./ _site/
+          perl -pi -e 's{\b((?:href|src)=")(?![a-zA-Z][a-zA-Z0-9+.-]*:|/|#)}{$1$ENV{BASE}}g; s{(srcset=")([^"]*)}{$1 . join(", ", map { s/^\s+//r =~ s{^(?![a-zA-Z][a-zA-Z0-9+.-]*:|/)}{$ENV{BASE}}r } split(/,/, $2))}ge' _site/404.html
+          grep -o 'href="[^"]*css[^"]*"' _site/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
