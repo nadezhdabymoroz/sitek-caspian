@@ -1,2 +1,19 @@
+# Сайт закрыт от поисковиков, пока это превью (на страницах ещё и <meta name="robots" content="noindex">).
+# Боты, которые строят превью ссылок в мессенджерах и соцсетях, открыты: им нужна страница и картинка
+# (og:image), а в поиск они ничего не добавляют.
+User-agent: TelegramBot
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: WhatsApp
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot
+User-agent: Slackbot-LinkExpanding
+User-agent: Discordbot
+User-agent: vkShare
+User-agent: SkypeUriPreview
+User-agent: Viber
+Allow: /
+
 User-agent: *
 Disallow: /
