@@ -1,0 +1,23 @@
+# Адреса страниц без .html (ссылки на сайте — about, ru/projects; gulpfile.js, cleanLinks):
+# /about открывает about.html. Старые адреса с .html по-прежнему работают.
+<IfModule mod_rewrite.c>
+  Options -MultiViews
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+)$ $1.html [L]
+</IfModule>
+
+# Страницы (HTML) браузер каждый раз сверяет с сервером: после заливки новой версии посетители видят её сразу.
+# Стили, скрипты и картинки кэшируются надолго — у стилей и скриптов в адресе метка версии (?v=), она меняется
+# при каждой сборке.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html?$">
+    Header set Cache-Control "no-cache"
+    Header unset Expires
+  </FilesMatch>
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
